@@ -28,7 +28,6 @@ No API keys. No external services.
 Use the Python Launcher:
 
 ```bash
-py --version
 py redact.py --in examples/input.txt --print --urls
 ```
 
@@ -36,7 +35,6 @@ py redact.py --in examples/input.txt --print --urls
 If `python3` is available:
 
 ```bash
-python3 --version
 python3 redact.py --in examples/input.txt --print --urls
 ```
 
@@ -44,70 +42,42 @@ python3 redact.py --in examples/input.txt --print --urls
 
 ## Usage
 
-Print redacted text to stdout:
-
+### Read from a file
 ```bash
 py redact.py --in examples/input.txt --print --urls
 ```
 
 Write output to a file:
-
 ```bash
 py redact.py --in examples/input.txt --out examples/output.txt --urls
 ```
 
 Show stats as JSON (printed to stderr):
-
 ```bash
 py redact.py --in examples/input.txt --out examples/output.txt --urls --json-stats
 ```
 
-Arguments:
-- `--in` (required): input text file path
-- `--out` (optional): output path to write the redacted text
-- `--print`: print redacted text to stdout
-- `--urls`: also redact URLs
-- `--json-stats`: print redaction counts as JSON to stderr
-
----
-
-## Example output
-
-Command:
-
+### Read from STDIN (pipeline mode)
+PowerShell example:
 ```bash
-py redact.py --in examples/input.txt --print --urls
-```
-
-Output:
-
-```text
-Ticket #42 — Login issue
-
-User says: "I can't login since this morning. Please help ASAP."
-Contact: [REDACTED_EMAIL]
-Phone: [REDACTED_PHONE]
-Office: [REDACTED_PHONE]
-IP seen in logs: [REDACTED_IP]
-Possible IBAN mentioned: [REDACTED_IBAN]
-Link: [REDACTED_URL]
-
-Additional text:
-- Another email: [REDACTED_EMAIL]
-- Another IP: [REDACTED_IP]
+Get-Content -Raw examples/input.txt | py redact.py --stdin --print --urls
 ```
 
 ---
 
-## Why this matters (real-world context)
+## Development
 
-Even when you’re not publishing raw user data, it’s common to paste snippets into:
-- internal tickets
-- bug reports
-- chat messages
-- incident retrospectives
+### Install dev dependencies
+```bash
+py -m pip install -r requirements-dev.txt
+```
 
-This tool helps you quickly remove obvious PII before sharing.
+### Run tests
+```bash
+py -m pytest
+```
+
+GitHub Actions runs the same tests on every push / PR.
 
 ---
 

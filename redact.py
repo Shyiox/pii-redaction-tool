@@ -9,10 +9,9 @@ Redacts common personally identifiable information (PII) from text:
 - IBANs (basic validation pattern)
 - URLs (optional)
 
-Usage examples:
-  python redact.py --in examples/input.txt --print
-  python redact.py --in examples/input.txt --out examples/output.txt
-  python redact.py --in examples/input.txt --out examples/output.txt --urls --json-stats
+Usage examples (Windows):
+  py redact.py --in examples/input.txt --print --urls
+  Get-Content -Raw examples/input.txt | py redact.py --stdin --print --urls
 
 Notes:
 - This is intentionally a baseline, fully offline tool (no API keys).
@@ -61,12 +60,12 @@ def compile_rules(redact_urls: bool = False) -> Tuple[Rule, ...]:
         "phone",
         re.compile(
             r"""
-            (?<!\w)                                  # left boundary (avoid words)
-            (?:\+?\d{1,3}[\s\-]?)?                    # optional country code
-            (?:\(?\d{2,5}\)?[\s\-]?)                 # area code
-            \d{3,}                                    # subscriber
-            (?:[\s\-]?\d{2,}){0,3}                   # optional extra groups
-            (?!\w)                                   # right boundary
+            (?<!\w)                                      # left boundary (avoid words)
+            (?:\+?\d{1,3}[\s\-]?)?                     # optional country code
+            (?:\(?\d{2,5}\)?[\s\-]?)                  # area code
+            \d{3,}                                        # subscriber
+            (?:[\s\-]?\d{2,}){0,3}                      # optional extra groups
+            (?!\w)                                        # right boundary
             """,
             re.VERBOSE,
         ),
@@ -107,7 +106,11 @@ def redact_text(text: str, rules: Iterable[Rule]) -> Tuple[str, Dict[str, int]]:
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Offline PII redaction tool.")
-    p.add_argument("--in", dest="inp", required=True, help="Input text file path.")
+
+    src = p.add_mutually_exclusive_group(required=True)
+    src.add_argument("--in", dest="inp", help="Input text file path.")
+    src.add_argument("--stdin", dest="stdin", action="store_true", help="Read input text from STDIN.")
+
     p.add_argument("--out", dest="out", default="", help="Output file path (optional).")
     p.add_argument("--print", dest="print_out", action="store_true", help="Print redacted text to stdout.")
     p.add_argument("--urls", dest="urls", action="store_true", help="Also redact URLs.")
@@ -118,12 +121,16 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
 
-    inp_path = Path(args.inp)
-    if not inp_path.exists():
-        print(f"ERROR: input file not found: {inp_path}", file=sys.stderr)
-        return 2
-
-    text = inp_path.read_text(encoding="utf-8", errors="replace")
+    if args.stdin:
+        text = sys.stdin.read()
+        source_label = "<stdin>"
+    else:
+        inp_path = Path(args.inp)
+        if not inp_path.exists():
+            print(f"ERROR: input file not found: {inp_path}", file=sys.stderr)
+            return 2
+        text = inp_path.read_text(encoding="utf-8", errors="replace")
+        source_label = str(inp_path)
 
     rules = compile_rules(redact_urls=args.urls)
     redacted, stats = redact_text(text, rules)
@@ -132,7 +139,7 @@ def main() -> int:
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(redacted, encoding="utf-8")
-        print(f"Wrote redacted output to: {out_path}")
+        print(f"Wrote redacted output to: {out_path} (source: {source_label})")
 
     if args.print_out or not args.out:
         # If no --out provided, default to printing
