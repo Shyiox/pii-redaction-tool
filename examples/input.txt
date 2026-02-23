@@ -1,0 +1,13 @@
+Ticket #42 — Login issue
+
+User says: "I can't login since this morning. Please help ASAP."
+Contact: max.mustermann@example.com
+Phone: +49 176 12345678
+Office: (030) 1234567
+IP seen in logs: 203.0.113.42
+Possible IBAN mentioned: DE44500105175407324931
+Link: https://example.com/reset?token=abc123
+
+Additional text:
+- Another email: support@test-domain.org
+- Another IP: 10.0.0.5
